@@ -143,7 +143,7 @@
     const labels = {
       publication: "論文",
       conference: "学会発表",
-      technology: "技術・ソフトウェア",
+      technology: "モデル",
       media: "報道・その他",
     };
 
@@ -159,7 +159,19 @@
 
       list.innerHTML = filtered
         .map((entry) => {
-          const main = `<time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatDate(entry.date))}</time><span>${escapeHtml(labels[entry.category] || entry.category || "成果")}</span><div><h3>${escapeHtml(entry.title)}</h3>${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}</div><i aria-hidden="true">${entry.url ? "→" : ""}</i>`;
+          const meta = `<time datetime="${escapeHtml(entry.date)}">${escapeHtml(formatDate(entry.date))}</time><span>${escapeHtml(labels[entry.category] || entry.category || "成果")}</span>`;
+          const publication = entry.category === "publication";
+          const authors = publication && entry.authors ? `<p>${escapeHtml(entry.authors)}</p>` : "";
+          const citation = publication && entry.venue
+            ? `<p><em>${escapeHtml(entry.venue)}</em>${entry.citation_details ? ", " + escapeHtml(entry.citation_details) : ""}</p>` : "";
+          const title = escapeHtml(entry.title);
+          const body = `${authors}<h3>${publication ? `“${title}”` : title}</h3>${citation}${entry.description ? `<p>${escapeHtml(entry.description)}</p>` : ""}`;
+          if (publication || isExternalUrl(entry.paper_url)) {
+            const links = [entry.url, entry.paper_url].filter(isExternalUrl).map(escapeHtml)
+              .map((url) => `<p><a href="${url}" style="overflow-wrap:anywhere">${url}</a></p>`).join("");
+            return `<article class="crest-result-item">${meta}<div>${body}${links}</div></article>`;
+          }
+          const main = `${meta}<div>${body}</div><i aria-hidden="true">${entry.url ? "→" : ""}</i>`;
           if (!entry.url) return `<article class="crest-result-item">${main}</article>`;
           const external = isExternalUrl(entry.url) ? ' target="_blank" rel="noopener noreferrer"' : "";
           return `<a class="crest-result-item" href="${escapeHtml(entry.url)}"${external}>${main}</a>`;
