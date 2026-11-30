@@ -167,7 +167,7 @@ NEWSは `projects/crest-microbiome/data/news.csv`、研究成果は `projects/cr
 
 - `publication`：論文
 - `conference`：学会発表
-- `technology`：技術・ソフトウェア
+- `technology`：モデル
 - `media`：報道・その他
 
 `description` と `url` は空欄でも構いません。研究成果は新しい順に表示され、画面上の種類ボタンで絞り込めます。
